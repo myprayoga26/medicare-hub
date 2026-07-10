@@ -1,0 +1,268 @@
+// MediCore EMR — Prisma schema (MySQL)
+// Run: bunx prisma migrate dev --name init
+// Seed: bunx prisma db seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  NURSE
+  RECEPTIONIST
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  PAID
+  PENDING
+  OVERDUE
+}
+
+enum LabStatus {
+  PENDING
+  COMPLETED
+}
+
+enum EC2Status {
+  running
+  stopped
+  pending
+  terminated
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String
+  email         String          @unique
+  passwordHash  String
+  role          Role            @default(RECEPTIONIST)
+  avatar        String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  medicalRecords MedicalRecord[]
+  auditLogs      AuditLog[]
+  notifications  Notification[]
+}
+
+model Patient {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  phone        String
+  dob          DateTime
+  gender       String          @db.VarChar(1)
+  bloodType    String          @db.VarChar(3)
+  address      String          @db.Text
+  photo        String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  appointments    Appointment[]
+  medicalRecords  MedicalRecord[]
+  medicalHistory  MedicalHistory[]
+  labResults      LabResult[]
+  invoices        Invoice[]
+
+  @@index([name])
+}
+
+model Doctor {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  department String
+  specialty  String
+  phone      String
+  schedule   String   @db.Text
+  createdAt  DateTime @default(now())
+
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+
+  @@index([department])
+}
+
+model Appointment {
+  id        String            @id @default(cuid())
+  patientId String
+  doctorId  String
+  date      DateTime
+  reason    String            @db.Text
+  status    AppointmentStatus @default(SCHEDULED)
+  createdAt DateTime          @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([date])
+}
+
+model MedicalRecord {
+  id         String   @id @default(cuid())
+  patientId  String
+  doctorId   String
+  userId     String
+  visitDate  DateTime @default(now())
+  symptoms   String   @db.Text
+  diagnosis  String   @db.Text
+  soapS      String   @db.Text
+  soapO      String   @db.Text
+  soapA      String   @db.Text
+  soapP      String   @db.Text
+  treatment  String   @db.Text
+  notes      String   @db.Text
+
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor        Doctor         @relation(fields: [doctorId], references: [id])
+  user          User           @relation(fields: [userId], references: [id])
+  prescriptions Prescription[]
+  labs          LabResult[]
+  attachments   Attachment[]
+
+  @@index([patientId])
+  @@index([doctorId])
+}
+
+model MedicalHistory {
+  id         String   @id @default(cuid())
+  patientId  String
+  condition  String
+  notes      String   @db.Text
+  recordedAt DateTime @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model Prescription {
+  id        String @id @default(cuid())
+  recordId  String
+  medicineId String?
+  medicine  String
+  dosage    String
+  frequency String
+  duration  String
+
+  record   MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  drug     Medicine?     @relation(fields: [medicineId], references: [id])
+}
+
+model Medicine {
+  id       String @id @default(cuid())
+  name     String @unique
+  category String
+  stock    Int    @default(0)
+  price    Decimal @db.Decimal(10, 2)
+  unit     String
+
+  prescriptions Prescription[]
+}
+
+model LabResult {
+  id        String    @id @default(cuid())
+  recordId  String?
+  patientId String
+  testName  String
+  result    String    @db.Text
+  status    LabStatus @default(PENDING)
+  fileUrl   String?
+  createdAt DateTime  @default(now())
+
+  patient Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  record  MedicalRecord? @relation(fields: [recordId], references: [id])
+
+  @@index([patientId])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  recordId   String
+  s3Key      String
+  fileName   String
+  fileType   String
+  size       Int
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  record MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+}
+
+model AwsS3File {
+  id         String   @id @default(cuid())
+  s3Key      String   @unique
+  fileName   String
+  fileType   String
+  size       BigInt
+  uploadedBy String
+  uploadedAt DateTime @default(now())
+}
+
+model Ec2InstanceLog {
+  id         String    @id @default(cuid())
+  instanceId String
+  name       String
+  type       String
+  region     String
+  status     EC2Status
+  publicIp   String?
+  privateIp  String?
+  action     String
+  recordedAt DateTime  @default(now())
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  patientId String
+  amount    Decimal       @db.Decimal(10, 2)
+  status    InvoiceStatus @default(PENDING)
+  items     Json
+  issuedAt  DateTime      @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  metadata  Json?
+  timestamp DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Setting {
+  key   String @id
+  value String @db.Text
+}
