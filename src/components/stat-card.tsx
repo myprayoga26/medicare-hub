@@ -25,19 +25,24 @@ export function StatCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
+      className="h-full"
     >
-      <Card className="glass overflow-hidden transition-all hover:shadow-elegant hover:-translate-y-0.5">
-        <CardContent className="p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
-              <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
-              {trend && <p className="mt-1 text-xs text-muted-foreground">{trend}</p>}
+      <Card className="glass flex h-full flex-col justify-between overflow-hidden transition-all hover:shadow-elegant hover:-translate-y-0.5">
+        <CardContent className="flex flex-1 flex-col justify-between p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight">{value}</p>
             </div>
-            <div className={cn("flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br", tones[tone])}>
-              <Icon className="h-5 w-5" />
+            <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br", tones[tone])}>
+              <Icon className="h-4 w-4" />
             </div>
           </div>
+          {trend ? (
+            <p className="mt-2 truncate text-[11px] text-muted-foreground">{trend}</p>
+          ) : (
+            <div className="mt-2 h-3" />
+          )}
         </CardContent>
       </Card>
     </motion.div>
