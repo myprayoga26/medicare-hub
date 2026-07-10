@@ -19,6 +19,7 @@ import { Route as AppLaboratoryRouteImport } from './routes/_app.laboratory'
 import { Route as AppDoctorsRouteImport } from './routes/_app.doctors'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
+import { Route as AppAwsS3RouteImport } from './routes/_app.aws-s3'
 import { Route as AppAppointmentsRouteImport } from './routes/_app.appointments'
 
 const LoginRoute = LoginRouteImport.update({
@@ -70,6 +71,11 @@ const AppBillingRoute = AppBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAwsS3Route = AppAwsS3RouteImport.update({
+  id: '/aws-s3',
+  path: '/aws-s3',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAppointmentsRoute = AppAppointmentsRouteImport.update({
   id: '/appointments',
   path: '/appointments',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/appointments': typeof AppAppointmentsRoute
+  '/aws-s3': typeof AppAwsS3Route
   '/billing': typeof AppBillingRoute
   '/dashboard': typeof AppDashboardRoute
   '/doctors': typeof AppDoctorsRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/appointments': typeof AppAppointmentsRoute
+  '/aws-s3': typeof AppAwsS3Route
   '/billing': typeof AppBillingRoute
   '/dashboard': typeof AppDashboardRoute
   '/doctors': typeof AppDoctorsRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/appointments': typeof AppAppointmentsRoute
+  '/_app/aws-s3': typeof AppAwsS3Route
   '/_app/billing': typeof AppBillingRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/doctors': typeof AppDoctorsRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/appointments'
+    | '/aws-s3'
     | '/billing'
     | '/dashboard'
     | '/doctors'
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/appointments'
+    | '/aws-s3'
     | '/billing'
     | '/dashboard'
     | '/doctors'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/appointments'
+    | '/_app/aws-s3'
     | '/_app/billing'
     | '/_app/dashboard'
     | '/_app/doctors'
@@ -232,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBillingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/aws-s3': {
+      id: '/_app/aws-s3'
+      path: '/aws-s3'
+      fullPath: '/aws-s3'
+      preLoaderRoute: typeof AppAwsS3RouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/appointments': {
       id: '/_app/appointments'
       path: '/appointments'
@@ -244,6 +263,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAppointmentsRoute: typeof AppAppointmentsRoute
+  AppAwsS3Route: typeof AppAwsS3Route
   AppBillingRoute: typeof AppBillingRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppDoctorsRoute: typeof AppDoctorsRoute
@@ -255,6 +275,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAppointmentsRoute: AppAppointmentsRoute,
+  AppAwsS3Route: AppAwsS3Route,
   AppBillingRoute: AppBillingRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppDoctorsRoute: AppDoctorsRoute,
